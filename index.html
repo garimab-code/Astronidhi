@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Astro Nidhi Varmaa</title>
+<meta name="claude:search" content="Website for an astrology and tarot channel with services, an about section and a multi-step pre-booking flow. Visitors pick a service and slot, enter birth details, pay by UPI QR code and confirm on WhatsApp. Deep indigo night-sky look with marigold accents. Also known as astrologer booking site or tarot consultation page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Hind:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one long home page with a sticky nav, plus a four-step booking view on #book. Single dark night-sky world. */
+:root{
+  --night:#0f1030; --night-2:#171947; --card:#1d2057; --line:#343a85;
+  --text:#ece9ff; --muted:#a9aadb; --gold:#f2b544; --gold-ink:#2a1c00; --rose:#ff8a7a; --ok:#6fd6a3;
+  --display:"Cormorant Garamond","Palatino Linotype",Georgia,serif;
+  --body:"Hind","Segoe UI",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--night);color:var(--text);font-family:var(--body);font-size:17px;line-height:1.6}
+h1,h2,h3{font-family:var(--display);font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
+p{margin:0}
+a{color:var(--gold)}
+button,input,select,textarea{font:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:12px 26px;font-weight:600;cursor:pointer;text-decoration:none;background:var(--gold);color:var(--gold-ink)}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;color:var(--text);border:1.5px solid var(--line)}
+.btn.ghost:hover{border-color:var(--gold);color:var(--gold)}
+.glyph{font-variant-emoji:text;font-family:"Segoe UI Symbol","Noto Sans Symbols",serif}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.nav{position:sticky;top:0;z-index:20;background:rgba(15,16,48,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
+.brand{display:flex;align-items:center;gap:10px;background:none;border:0;color:var(--text);cursor:pointer;padding:0;font-family:var(--display);font-size:24px;font-weight:600}
+.brand svg{flex:none}
+.links{display:flex;align-items:center;gap:6px 22px;flex-wrap:wrap}
+.links button.lk{background:none;border:0;color:var(--muted);cursor:pointer;padding:6px 0;font-size:16px}
+.links button.lk:hover{color:var(--gold)}
+.nav .btn{padding:8px 20px}
+</style>
+<header class="nav">
+  <div class="wrap">
+    <button class="brand" data-view="home" aria-label="Astro Nidhi Varmaa, home">
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="none" stroke="#f2b544" stroke-width="1.5"/><path d="M19 5a10 10 0 1 0 0 20 8 8 0 0 1 0-20z" fill="#f2b544"/></svg>
+      Astro Nidhi Varmaa
+    </button>
+    <nav class="links" aria-label="Main">
+      <button class="lk" data-scroll="about">About</button>
+      <button class="lk" data-scroll="services">Services</button>
+      <button class="lk" data-scroll="process">How it works</button>
+      <button class="lk" data-scroll="faq">Questions</button>
+      <button class="btn" data-view="book">Pre-book a session</button>
+    </nav>
+  </div>
+</header>
+
+<main id="home-view">
+
+<style>
+.hero{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 80% 0%,#2b2f86 0%,var(--night) 60%)}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hero .wrap{position:relative;display:grid;grid-template-columns:1.2fr .8fr;gap:40px;align-items:center;padding-top:72px;padding-bottom:80px}
+.hero .salute{font-family:var(--display);font-size:28px;color:var(--gold);font-style:italic;margin-bottom:14px}
+.hero h1{font-size:clamp(42px,6.4vw,76px);margin-bottom:20px}
+.hero .lead{color:var(--muted);font-size:19px;max-width:54ch;margin-bottom:30px}
+.hero .cta{display:flex;gap:14px;flex-wrap:wrap}
+.wheel{width:100%;max-width:360px;justify-self:center}
+.wheel text{fill:var(--gold);font-size:17px;font-family:"Segoe UI Symbol","Noto Sans Symbols",serif}
+@media (max-width:820px){.hero .wrap{grid-template-columns:1fr;padding-top:48px;padding-bottom:56px}.wheel{max-width:240px;order:-1}}
+</style>
+<section class="hero">
+  <canvas id="stars" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div>
+      <p class="salute">जय शिवशक्ति</p>
+      <h1>Clear guidance from the cards and the stars.</h1>
+      <p class="lead">Tarot, astrology, energy healing and manifestation guidance from Nidhi Varmaa, for people who want to grow, heal and line their days up with their goals.</p>
+      <div class="cta">
+        <button class="btn" data-view="book">Pre-book a session</button>
+        <a class="btn ghost" href="https://www.youtube.com/@astronidhivarmaa" target="_blank" rel="noopener">Watch on YouTube</a>
+      </div>
+    </div>
+    <svg class="wheel" viewBox="0 0 360 360" role="img" aria-label="Zodiac wheel with the twelve rashi signs">
+      <circle cx="180" cy="180" r="170" fill="none" stroke="#343a85" stroke-width="1.5"/>
+      <circle cx="180" cy="180" r="128" fill="none" stroke="#343a85" stroke-width="1"/>
+      <circle cx="180" cy="180" r="30" fill="#f2b544"/>
+      <g id="wheel-marks"></g>
+    </svg>
+  </div>
+</section>
+
+<style>
+.about{padding:80px 0;background:var(--night-2)}
+.about .wrap{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start}
+.about h2{font-size:clamp(34px,4.4vw,52px);margin-bottom:18px}
+.about p{color:var(--muted);margin-bottom:14px;max-width:60ch}
+.topics{display:flex;flex-wrap:wrap;gap:10px}
+.topics span{border:1px solid var(--line);border-radius:999px;padding:6px 16px;background:var(--card);font-size:15px}
+.yt{margin-top:26px;border:1px solid var(--line);border-radius:14px;padding:20px;background:var(--card);display:flex;flex-direction:column;gap:12px}
+.yt strong{font-family:var(--display);font-size:24px}
+.yt .row{display:flex;gap:12px;flex-wrap:wrap}
+@media (max-width:820px){.about .wrap{grid-template-columns:1fr;gap:28px}}
+</style>
+<section class="about" id="about">
+  <div class="wrap">
+    <div>
+      <h2>Guidance you can act on this week.</h2>
+      <p>Astro Nidhi Varmaa is a YouTube channel of Tarot guidance, astrology insights, spiritual wisdom, manifestation tips and healing messages. Sessions carry the same approach into one-to-one time, so the reading is about your questions and your chart, not a general forecast.</p>
+      <p>Videos are mostly in English with Hindi woven in. Ask for the language you are most comfortable with when you book.</p>
+    </div>
+    <div>
+      <div class="topics" aria-label="Topics covered">
+        <span>Tarot guidance</span><span>Astrology insights</span><span>Spiritual wisdom</span><span>Manifestation</span><span>Energy healing</span><span>Remedies</span>
+      </div>
+      <div class="yt">
+        <strong>New to the channel?</strong>
+        <p style="margin:0">Watch a few videos first to see whether the style suits you, then book when you are ready.</p>
+        <div class="row">
+          <a class="btn ghost" href="https://www.youtube.com/@astronidhivarmaa" target="_blank" rel="noopener">Open the channel</a>
+          <a class="btn ghost" href="https://www.youtube.com/channel/UCSNKvYD-FkU71KvdiYp9ylw/join" target="_blank" rel="noopener">Join as a member</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.services{padding:84px 0}
+.sec-head{max-width:620px;margin-bottom:36px}
+.sec-head h2{font-size:clamp(34px,4.4vw,52px);margin-bottom:12px}
+.sec-head p{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
+.svc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:10px}
+.svc .glyph{font-size:34px;color:var(--gold);line-height:1}
+.svc h3{font-size:28px}
+.svc p{color:var(--muted);font-size:16px;flex:1}
+.svc .meta{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-top:1px solid var(--line);padding-top:12px;margin-top:4px}
+.svc .price{font-family:var(--display);font-size:28px;color:var(--gold)}
+.svc .dur{color:var(--muted);font-size:14px}
+.svc.priority{border-color:var(--gold);background:linear-gradient(160deg,#2a2658,var(--card))}
+.tag{display:inline-block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;border-radius:6px;padding:2px 8px;background:var(--rose);color:#3a0d06;font-weight:600;align-self:flex-start}
+.tag.sample{background:transparent;border:1px solid var(--line);color:var(--muted)}
+.svc .btn{margin-top:4px}
+</style>
+<section class="services" id="services">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Sessions</h2>
+      <p>Pick the kind of help you need. Times are in Indian Standard Time (IST).</p>
+    </div>
+    <div class="grid" id="svc-grid"></div>
+  </div>
+</section>
+
+<style>
+.process{padding:84px 0;background:var(--night-2)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;counter-reset:s;list-style:none;margin:0;padding:0}
+.steps li{counter-increment:s;border-left:2px solid var(--gold);padding:4px 0 4px 18px}
+.steps li::before{content:"Step " counter(s);display:block;color:var(--gold);font-size:14px;letter-spacing:.06em;text-transform:uppercase}
+.steps h3{font-size:26px;margin:4px 0 6px}
+.steps p{color:var(--muted);font-size:16px}
+</style>
+<section class="process" id="process">
+  <div class="wrap">
+    <div class="sec-head"><h2>How pre-booking works</h2><p>Four short steps. You pay first by UPI, then confirm on WhatsApp so your slot is held.</p></div>
+    <ol class="steps">
+      <li><h3>Choose</h3><p>Select a session and a date and time that suits you.</p></li>
+      <li><h3>Share details</h3><p>Your name, contact and, for astrology, birth date, time and place.</p></li>
+      <li><h3>Pay by UPI</h3><p>Scan the QR code with any UPI app and note the transaction reference.</p></li>
+      <li><h3>Confirm</h3><p>Send the booking summary on WhatsApp. Nidhi's team checks the payment and confirms your slot.</p></li>
+    </ol>
+  </div>
+</section>
+
+<style>
+.faq{padding:84px 0}
+.faq details{border-bottom:1px solid var(--line);padding:16px 0;max-width:760px}
+.faq summary{cursor:pointer;font-family:var(--display);font-size:24px;font-weight:600;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";float:right;color:var(--gold)}
+.faq details[open] summary::after{content:"\2212"}
+.faq details p{color:var(--muted);margin-top:8px}
+</style>
+<section class="faq" id="faq">
+  <div class="wrap">
+    <div class="sec-head"><h2>Questions</h2></div>
+    <details><summary>What do I need for an astrology session?</summary><p>Your exact date, time and place of birth. If you do not know the time, enter your best guess and mention it in the notes.</p></details>
+    <details><summary>How do I pay?</summary><p>Pay by UPI to astronidhivarma@ibl, using the QR code on the payment step or the UPI ID. Enter the transaction reference in the form so the payment can be matched to your booking.</p></details>
+    <details><summary>When is my slot confirmed?</summary><p>After you send the booking summary on WhatsApp and the payment is verified. Until then the slot is a request.</p></details>
+    <details><summary>What is an emergency priority appointment?</summary><p>A fast-track session for urgent situations, handled ahead of the regular queue. Choose it on the booking page and describe the situation briefly.</p></details>
+    <details><summary>Can I change my slot?</summary><p>Message on WhatsApp or email with your booking ID and the new time you would like.</p></details>
+    <details><summary>Are readings a substitute for professional advice?</summary><p>No. Readings are spiritual guidance. For medical, legal or financial decisions, please consult a qualified professional as well.</p></details>
+  </div>
+</section>
+
+<style>
+.contact{padding:64px 0;background:var(--night-2);text-align:center}
+.contact h2{font-size:clamp(32px,4vw,46px);margin-bottom:10px}
+.contact p{color:var(--muted);margin-bottom:22px}
+</style>
+<section class="contact">
+  <div class="wrap">
+    <h2>Ready when you are.</h2>
+    <p>Prefer to ask first? Email astronidhivarmaa@gmail.com or message 8007449191 on WhatsApp.</p>
+    <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
+      <button class="btn" data-view="book">Pre-book a session</button>
+      <a class="btn ghost" href="https://wa.me/918007449191" target="_blank" rel="noopener">WhatsApp</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<style>
+.book{padding:40px 0 80px}
+.book h1{font-size:clamp(34px,4.6vw,54px);margin-bottom:6px}
+.book .sub{color:var(--muted);margin-bottom:26px}
+.progress{display:flex;gap:8px;list-style:none;padding:0;margin:0 0 28px;flex-wrap:wrap}
+.progress li{flex:1 1 120px;border-top:3px solid var(--line);padding-top:8px;font-size:14px;color:var(--muted)}
+.progress li.on{border-color:var(--gold);color:var(--text)}
+.progress li.done{border-color:var(--ok);color:var(--ok)}
+.bk-grid{display:grid;grid-template-columns:1fr 320px;gap:28px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px}
+.panel h2{font-size:30px;margin-bottom:16px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:22px}
+.opt{text-align:left;background:var(--night-2);color:var(--text);border:1.5px solid var(--line);border-radius:12px;padding:14px;cursor:pointer;display:flex;flex-direction:column;gap:4px}
+.opt:hover{border-color:var(--muted)}
+.opt[aria-pressed="true"]{border-color:var(--gold);background:#2a2658}
+.opt b{font-family:var(--display);font-size:22px}
+.opt span{color:var(--muted);font-size:14px}
+.opt .p{color:var(--gold);font-weight:600}
+.lbl{display:block;font-size:14px;color:var(--muted);margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.chip{background:var(--night-2);color:var(--text);border:1.5px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;font-size:15px}
+.chip:hover{border-color:var(--muted)}
+.chip[aria-pressed="true"]{background:var(--gold);color:var(--gold-ink);border-color:var(--gold);font-weight:600}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}
+.fields .full{grid-column:1/-1}
+.field label{display:block;font-size:14px;color:var(--muted);margin-bottom:6px}
+.field input,.field textarea,.field select{width:100%;background:var(--night-2);color:var(--text);border:1.5px solid var(--line);border-radius:10px;padding:11px 12px}
+.field textarea{min-height:90px;resize:vertical}
+.field input::placeholder,.field textarea::placeholder{color:#7d80b8}
+.err{color:var(--rose);min-height:24px;margin:14px 0 0;font-size:15px}
+.nav-row{display:flex;justify-content:space-between;gap:12px;margin-top:10px;flex-wrap:wrap}
+.summary{position:sticky;top:84px}
+.summary h3{font-size:24px;margin-bottom:12px}
+.summary dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:15px}
+.summary dt{color:var(--muted)}
+.summary dd{margin:0;text-align:right}
+.summary .total{border-top:1px solid var(--line);margin-top:14px;padding-top:12px;display:flex;justify-content:space-between;align-items:baseline}
+.summary .total b{font-family:var(--display);font-size:32px;color:var(--gold)}
+.pay{display:grid;grid-template-columns:230px 1fr;gap:24px;align-items:start}
+.qr{background:#fff;border-radius:12px;padding:10px;width:230px;height:230px;display:grid;place-items:center}
+.qr svg{width:100%;height:100%}
+.upi-id{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--night-2);border:1px dashed var(--line);border-radius:10px;padding:10px 12px;margin:10px 0 14px}
+.upi-id code{font-size:17px;color:var(--gold)}
+.small{font-size:14px;color:var(--muted)}
+.ok-box{border:1px solid var(--ok);border-radius:14px;padding:18px;background:rgba(111,214,163,.08);margin-bottom:18px}
+.ok-box b{font-family:var(--display);font-size:28px;color:var(--ok)}
+.pre{white-space:pre-wrap;background:var(--night-2);border:1px solid var(--line);border-radius:10px;padding:14px;font-size:15px;margin:12px 0 18px}
+@media (max-width:860px){.bk-grid{grid-template-columns:1fr}.summary{position:static;order:-1}.pay{grid-template-columns:1fr}.fields{grid-template-columns:1fr}}
+</style>
+<main id="book-view" hidden>
+  <section class="book">
+    <div class="wrap">
+      <h1>Pre-book a session</h1>
+      <p class="sub">Choose a session, share your details and pay by UPI to request your slot.</p>
+      <ol class="progress" id="progress" aria-label="Booking steps"></ol>
+      <div class="bk-grid">
+        <div class="panel" id="bk-body" aria-live="polite"></div>
+        <aside class="panel summary" aria-label="Booking summary">
+          <h3>Your booking</h3>
+          <dl id="sum"></dl>
+          <div class="total"><span>Amount</span><b id="sum-total">-</b></div>
+        </aside>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer style="border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-size:14px">
+  <div class="wrap">Astro Nidhi Varmaa. Readings are spiritual guidance and not a substitute for medical, legal or financial advice.</div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+(function(){
+  // ---- Editable business settings ----
+  var CFG={
+    upi:"astronidhivarma@ibl",
+    payee:"Astro Nidhi Varmaa",
+    whatsapp:"918007449191",
+    email:"astronidhivarmaa@gmail.com"
+  };
+  // Emergency fee is from the channel page. Other rates are sample values: edit before going live.
+  var SERVICES=[
+    {id:"tarot",name:"Tarot reading",glyph:"\u263D",dur:"30 min",price:1500,sample:true,desc:"Focused card reading on one question: love, work, money, a decision."},
+    {id:"astro",name:"Astrology consultation",glyph:"\u2609",dur:"45 min",price:2100,sample:true,desc:"Birth chart reading with timing, strengths and the periods to watch."},
+    {id:"healing",name:"Energy healing",glyph:"\u2640",dur:"40 min",price:2500,sample:true,desc:"A guided session to release heaviness and reset your energy."},
+    {id:"remedy",name:"Remedies and manifestation",glyph:"\u2643",dur:"30 min",price:1800,sample:true,desc:"Practical remedies and a manifestation plan matched to your goal."},
+    {id:"priority",name:"Emergency priority appointment",glyph:"\u2644",dur:"Priority",price:21112,sample:false,priority:true,desc:"Fast-track slot for urgent situations, handled ahead of the regular queue."}
+  ];
+  var TIMES=["10:00 AM","11:30 AM","02:00 PM","04:00 PM","06:00 PM","08:00 PM"];
+  var STEPS=["Session","Your details","Payment","Confirm"];
+  var fmt=function(n){return "\u20B9"+n.toLocaleString("en-IN")};
+  var $=function(s,r){return (r||document).querySelector(s)};
+  var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
+
+  // ---- State ----
+  var S=(window.claude&&window.claude.hot&&window.claude.hot.data)||{};
+  S=Object.assign({step:0,service:"",date:"",time:"",name:"",phone:"",email:"",dob:"",tob:"",pob:"",lang:"English",topic:"",utr:"",bookingId:""},S);
+  function save(){try{window.claude&&window.claude.hot&&window.claude.hot.snapshot(function(){return S})}catch(e){}}
+  var svc=function(){return SERVICES.find(function(x){return x.id===S.service})};
+
+  // ---- Home: services grid ----
+  $("#svc-grid").innerHTML=SERVICES.map(function(s){
+    return '<article class="svc'+(s.priority?' priority':'')+'">'+
+      (s.priority?'<span class="tag">Urgent</span>':(s.sample?'<span class="tag sample">Sample rate</span>':''))+
+      '<span class="glyph" aria-hidden="true">'+s.glyph+'</span><h3>'+esc(s.name)+'</h3><p>'+esc(s.desc)+'</p>'+
+      '<div class="meta"><span class="price">'+fmt(s.price)+'</span><span class="dur">'+s.dur+'</span></div>'+
+      '<button class="btn" data-book="'+s.id+'">Book this</button></article>';
+  }).join("");
+
+  // ---- Hero: zodiac marks and stars ----
+  var signs=["\u2648","\u2649","\u264A","\u264B","\u264C","\u264D","\u264E","\u264F","\u2650","\u2651","\u2652","\u2653"];
+  var g=$("#wheel-marks"),out="";
+  signs.forEach(function(sg,i){
+    var a=(i*30-75)*Math.PI/180,cx=180+149*Math.cos(a),cy=180+149*Math.sin(a);
+    var lx=180+128*Math.cos((i*30-90)*Math.PI/180),ly=180+128*Math.sin((i*30-90)*Math.PI/180);
+    var ox=180+170*Math.cos((i*30-90)*Math.PI/180),oy=180+170*Math.sin((i*30-90)*Math.PI/180);
+    out+='<line x1="'+lx.toFixed(1)+'" y1="'+ly.toFixed(1)+'" x2="'+ox.toFixed(1)+'" y2="'+oy.toFixed(1)+'" stroke="#343a85"/>';
+    out+='<text x="'+cx.toFixed(1)+'" y="'+(cy+6).toFixed(1)+'" text-anchor="middle">'+sg+'</text>';
+  });
+  g.innerHTML=out;
+  (function(){
+    var c=$("#stars"),h=c.parentNode,dpr=window.devicePixelRatio||1;
+    function draw(){
+      var w=h.clientWidth,ht=h.clientHeight;c.width=w*dpr;c.height=ht*dpr;
+      var x=c.getContext("2d");x.scale(dpr,dpr);x.clearRect(0,0,w,ht);
+      var seed=7;function r(){seed=(seed*16807)%2147483647;return seed/2147483647}
+      for(var i=0;i<110;i++){x.globalAlpha=.25+r()*.65;x.fillStyle=r()>.85?"#f2b544":"#ffffff";x.beginPath();x.arc(r()*w,r()*ht,.4+r()*1.3,0,6.283);x.fill()}
+    }
+    draw();window.addEventListener("resize",draw);
+  })();
+
+  // ---- Routing ----
+  function showView(v,noPush){
+    var book=v==="book";
+    $("#home-view").hidden=book;$("#book-view").hidden=!book;
+    if(!noPush){try{location.hash=book?"book":"home"}catch(e){}}
+    window.scrollTo(0,0);
+    if(book)renderBook();
+  }
+  window.addEventListener("hashchange",function(){showView(location.hash==="#book"?"book":"home",true)});
+  document.addEventListener("click",function(e){
+    var t=e.target.closest("[data-view],[data-scroll],[data-book]");if(!t)return;
+    if(t.dataset.book){S.service=t.dataset.book;S.step=0;save();showView("book");return}
+    if(t.dataset.view){showView(t.dataset.view);return}
+    if(t.dataset.scroll){
+      var go=function(){var el=document.getElementById(t.dataset.scroll);if(el)el.scrollIntoView({behavior:"smooth"})};
+      if(!$("#book-view").hidden){showView("home");setTimeout(go,60)}else go();
+    }
+  });
+
+  // ---- Booking ----
+  function dates(){
+    var out=[],d=new Date();
+    for(var i=1;i<=14;i++){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate()+i);
+      out.push({v:x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0"),
+        l:x.toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"})})}
+    return out;
+  }
+  var dlabel=function(v){var f=dates().find(function(d){return d.v===v});return f?f.l:v};
+  function renderProgress(){
+    $("#progress").innerHTML=STEPS.map(function(n,i){
+      return '<li class="'+(i===S.step?'on':i<S.step?'done':'')+'"'+(i===S.step?' aria-current="step"':'')+'>'+(i+1)+'. '+n+'</li>';
+    }).join("");
+  }
+  function renderSummary(){
+    var s=svc(),rows=[];
+    rows.push(["Session",s?esc(s.name):"Not chosen"]);
+    rows.push(["Date",S.date?esc(dlabel(S.date)):"-"]);
+    rows.push(["Time (IST)",S.time?esc(S.time):"-"]);
+    if(S.name)rows.push(["Name",esc(S.name)]);
+    if(S.bookingId)rows.push(["Booking ID",esc(S.bookingId)]);
+    $("#sum").innerHTML=rows.map(function(r){return "<dt>"+r[0]+"</dt><dd>"+r[1]+"</dd>"}).join("");
+    $("#sum-total").textContent=s?fmt(s.price):"-";
+  }
+  function err(msg){var e=$("#err");if(e)e.textContent=msg||""}
+  function msgText(){
+    var s=svc();
+    return ["Jai Shiv Shakti! I would like to confirm a pre-booking.","",
+      "Booking ID: "+S.bookingId,"Session: "+s.name,"Slot: "+dlabel(S.date)+", "+S.time+" IST",
+      "Amount paid: "+fmt(s.price)+" (UPI ref: "+S.utr+")","","Name: "+S.name,"Phone: "+S.phone,
+      S.email?"Email: "+S.email:"",S.dob?"Birth date: "+S.dob:"",S.tob?"Birth time: "+S.tob:"",S.pob?"Birth place: "+S.pob:"",
+      "Language: "+S.lang,S.topic?"Question: "+S.topic:""].filter(function(l,i,a){return l!==""||a[i-1]!==""}).join("\n");
+  }
+  function stepSession(){
+    var s=svc();
+    return '<h2>Choose your session</h2><div class="opts">'+SERVICES.map(function(x){
+      return '<button type="button" class="opt" data-svc="'+x.id+'" aria-pressed="'+(x.id===S.service)+'"><b>'+esc(x.name)+'</b><span>'+x.dur+'</span><span class="p">'+fmt(x.price)+(x.sample?' (sample rate)':'')+'</span></button>';
+    }).join("")+'</div>'+
+    '<span class="lbl" id="dl">Date</span><div class="chips" role="group" aria-labelledby="dl">'+dates().map(function(d){
+      return '<button type="button" class="chip" data-date="'+d.v+'" aria-pressed="'+(d.v===S.date)+'">'+d.l+'</button>'}).join("")+'</div>'+
+    '<span class="lbl" id="tl">Time (IST)</span><div class="chips" role="group" aria-labelledby="tl">'+TIMES.map(function(t){
+      return '<button type="button" class="chip" data-time="'+t+'" aria-pressed="'+(t===S.time)+'">'+t+'</button>'}).join("")+'</div>'+
+    (s&&s.priority?'<p class="small">Priority bookings are called back first. Pick the earliest slot that works.</p>':'')+
+    '<p class="err" id="err" role="alert"></p><div class="nav-row"><span></span><button type="button" class="btn" id="next">Continue</button></div>';
+  }
+  function field(id,label,type,ph,full,val){
+    return '<div class="field'+(full?' full':'')+'"><label for="'+id+'">'+label+'</label>'+
+    (type==="textarea"?'<textarea id="'+id+'" placeholder="'+ph+'">'+esc(val)+'</textarea>':'<input id="'+id+'" type="'+type+'" placeholder="'+ph+'" value="'+esc(val)+'" autocomplete="off">')+'</div>';
+  }
+  function stepDetails(){
+    var needBirth=svc()&&(svc().id==="astro"||svc().id==="priority");
+    return '<h2>Your details</h2><div class="fields">'+
+      field("f-name","Full name *","text","As you want it on the booking",false,S.name)+
+      field("f-phone","WhatsApp number *","tel","10-digit mobile number",false,S.phone)+
+      field("f-email","Email","email","Optional",true,S.email)+
+      field("f-dob","Birth date"+(needBirth?" *":""),"date","",false,S.dob)+
+      field("f-tob","Birth time","time","",false,S.tob)+
+      field("f-pob","Birth place"+(needBirth?" *":""),"text","City, state, country",true,S.pob)+
+      '<div class="field full"><label for="f-lang">Language</label><select id="f-lang">'+["English","Hindi","English and Hindi"].map(function(l){return '<option'+(l===S.lang?' selected':'')+'>'+l+'</option>'}).join("")+'</select></div>'+
+      field("f-topic","What would you like guidance on?","textarea","A line or two is enough",true,S.topic)+
+      '</div><p class="err" id="err" role="alert"></p><div class="nav-row"><button type="button" class="btn ghost" id="back">Back</button><button type="button" class="btn" id="next">Continue to payment</button></div>';
+  }
+  function upiLink(){
+    var s=svc();
+    return "upi://pay?pa="+encodeURIComponent(CFG.upi)+"&pn="+encodeURIComponent(CFG.payee)+"&am="+s.price+"&cu=INR&tn="+encodeURIComponent("Booking "+S.bookingId);
+  }
+  function stepPay(){
+    var s=svc();
+    return '<h2>Pay '+fmt(s.price)+' by UPI</h2><div class="pay"><div><div class="qr" id="qr" role="img" aria-label="UPI payment QR code"></div><p class="small" style="margin-top:8px">Scan with Google Pay, PhonePe, Paytm or any UPI app.</p></div>'+
+    '<div><span class="lbl">Or pay to this UPI ID</span><div class="upi-id"><code>'+esc(CFG.upi)+'</code><button type="button" class="btn ghost" id="copy-upi" style="padding:6px 16px">Copy</button></div>'+
+    '<p class="small" style="margin-bottom:14px">Use <b>'+esc(S.bookingId)+'</b> as the payment note. On a phone you can also <a href="'+upiLink()+'">open your UPI app</a>.</p>'+
+    '<div class="field"><label for="f-utr">UPI transaction reference (12 digits) *</label><input id="f-utr" type="text" inputmode="numeric" maxlength="22" placeholder="Shown in your UPI app after paying" value="'+esc(S.utr)+'" autocomplete="off"></div></div></div>'+
+    '<p class="small" style="margin-top:16px">This site does not process the payment itself. Your slot is confirmed once the payment is matched to your reference number.</p>'+
+    '<p class="err" id="err" role="alert"></p><div class="nav-row"><button type="button" class="btn ghost" id="back">Back</button><button type="button" class="btn" id="next">I have paid</button></div>';
+  }
+  function stepConfirm(){
+    var txt=msgText(),wa="https://wa.me/"+CFG.whatsapp+"?text="+encodeURIComponent(txt);
+    return '<div class="ok-box"><b>Request received</b><p>Booking ID '+esc(S.bookingId)+'. Send the summary below on WhatsApp so your slot can be confirmed.</p></div>'+
+    '<div class="pre" id="msg">'+esc(txt)+'</div>'+
+    '<div class="nav-row" style="justify-content:flex-start"><a class="btn" href="'+wa+'" target="_blank" rel="noopener">Send on WhatsApp</a><button type="button" class="btn ghost" id="copy-msg">Copy summary</button><button type="button" class="btn ghost" id="new">Make another booking</button></div>'+
+    '<p class="small" style="margin-top:14px">WhatsApp not available? Email the same summary to '+esc(CFG.email)+'.</p>';
+  }
+  function copy(text,btn){
+    var done=function(){var o=btn.textContent;btn.textContent="Copied";setTimeout(function(){btn.textContent=o},1500)};
+    try{navigator.clipboard.writeText(text).then(done,function(){btn.textContent="Select and copy manually"})}catch(e){btn.textContent="Select and copy manually"}
+  }
+  function readFields(){
+    [["f-name","name"],["f-phone","phone"],["f-email","email"],["f-dob","dob"],["f-tob","tob"],["f-pob","pob"],["f-lang","lang"],["f-topic","topic"],["f-utr","utr"]].forEach(function(p){
+      var el=document.getElementById(p[0]);if(el)S[p[1]]=el.value.trim();
+    });save();
+  }
+  function renderBook(){
+    renderProgress();renderSummary();
+    var b=$("#bk-body");
+    b.innerHTML=[stepSession,stepDetails,stepPay,stepConfirm][S.step]();
+    if(S.step===2){
+      try{var q=qrcode(0,"M");q.addData(upiLink());q.make();$("#qr").innerHTML=q.createSvgTag(5,0)}
+      catch(e){$("#qr").innerHTML='<span style="color:#222;text-align:center;padding:10px">QR unavailable. Use the UPI ID.</span>'}
+    }
+  }
+  function go(n){S.step=n;save();renderBook();window.scrollTo(0,0)}
+  $("#bk-body").addEventListener("input",function(){readFields()});
+  $("#bk-body").addEventListener("click",function(e){
+    var t=e.target.closest("button");if(!t)return;
+    if(t.dataset.svc){S.service=t.dataset.svc;save();renderBook();return}
+    if(t.dataset.date){S.date=t.dataset.date;save();renderBook();return}
+    if(t.dataset.time){S.time=t.dataset.time;save();renderBook();return}
+    if(t.id==="back"){readFields();go(S.step-1);return}
+    if(t.id==="copy-upi"){copy(CFG.upi,t);return}
+    if(t.id==="copy-msg"){copy(msgText(),t);return}
+    if(t.id==="new"){var keep={name:S.name,phone:S.phone,email:S.email};S={step:0,service:"",date:"",time:"",name:keep.name,phone:keep.phone,email:keep.email,dob:"",tob:"",pob:"",lang:"English",topic:"",utr:"",bookingId:""};save();renderBook();return}
+    if(t.id!=="next")return;
+    readFields();
+    if(S.step===0){
+      if(!S.service)return err("Choose a session.");
+      if(!S.date)return err("Choose a date.");
+      if(!S.time)return err("Choose a time.");
+      go(1);
+    }else if(S.step===1){
+      var need=svc().id==="astro"||svc().id==="priority";
+      if(S.name.length<2)return err("Enter your full name.");
+      if(!/^(\+?91)?[6-9]\d{9}$/.test(S.phone.replace(/[\s-]/g,"")))return err("Enter a valid 10-digit Indian mobile number.");
+      if(S.email&&!/^\S+@\S+\.\S+$/.test(S.email))return err("That email address looks incomplete.");
+      if(need&&(!S.dob||!S.pob))return err("Birth date and place are needed for astrology.");
+      if(!S.bookingId)S.bookingId="NV-"+Date.now().toString(36).toUpperCase().slice(-6);
+      go(2);
+    }else if(S.step===2){
+      if(!/^\d{12}$/.test(S.utr.replace(/\s/g,"")))return err("Enter the 12-digit UPI reference from your payment app.");
+      S.utr=S.utr.replace(/\s/g,"");
+      try{var list=JSON.parse(localStorage.getItem("nv-bookings")||"[]");list.push({id:S.bookingId,s:S.service,d:S.date,t:S.time});localStorage.setItem("nv-bookings",JSON.stringify(list))}catch(x){}
+      go(3);
+    }
+  });
+  window.claude&&window.claude.hot&&window.claude.hot.ready&&window.claude.hot.ready(function(d){if(d)Object.assign(S,d)});
+  showView(location.hash==="#book"?"book":"home",true);
+})();
+</script>
+</body>
+</html>
